@@ -104,7 +104,7 @@ from gpustack.server.worker_instance_cleaner import WorkerInstanceCleaner
 from gpustack.server.worker_syncer import WorkerSyncer
 from gpustack.server.scaling_scheduler import ScalingScheduler
 from gpustack.utils.platform import is_inside_kubernetes
-from gpustack.utils.process import add_signal_handlers_in_loop
+from gpustack.utils.process import add_signal_handlers_in_loop, serve_gracefully
 from gpustack.config.registration import write_registration_token
 from gpustack.exporter.exporter import MetricExporter
 from gpustack.gateway.utils import (
@@ -351,6 +351,7 @@ class Server:
             port=self._config.get_api_port(),
             access_log=False,
             log_level="error",
+            timeout_graceful_shutdown=envs.GRACEFUL_SHUTDOWN_TIMEOUT,
         )
 
         setup_logging()
@@ -369,7 +370,7 @@ class Server:
             logger.info(serving_api_message)
 
         server = uvicorn.Server(config)
-        self._create_async_task(server.serve())
+        self._create_async_task(serve_gracefully(server))
         self._create_async_task(self._check_gateway_startup(server))
 
         await asyncio.gather(*self._async_tasks)

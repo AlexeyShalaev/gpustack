@@ -11,6 +11,7 @@ from prometheus_client.core import (
     InfoMetricFamily,
 )
 import uvicorn
+from gpustack import envs
 from gpustack.config.config import Config
 from gpustack.exporter.bus_metrics import BusMetricsCollector
 from gpustack.logging import setup_logging
@@ -33,6 +34,7 @@ from gpustack.server.db import async_session
 from gpustack.server.deps import SessionDep
 from gpustack.utils.grafana import counted_role
 from gpustack.utils.name import metric_name
+from gpustack.utils.process import serve_gracefully
 from gpustack.utils.model_instance_workers import (
     model_instance_metrics_source_inventory,
     model_instance_metrics_placements,
@@ -540,12 +542,13 @@ class MetricExporter(Collector):
                 port=self._port,
                 access_log=False,
                 log_level="error",
+                timeout_graceful_shutdown=envs.GRACEFUL_SHUTDOWN_TIMEOUT,
             )
 
             setup_logging()
             logger.info(f"Serving metric exporter on {config.host}:{config.port}.")
             server = uvicorn.Server(config)
-            await server.serve()
+            await serve_gracefully(server)
         except Exception as e:
             logger.error(f"Failed to start metric exporter: {e}")
 

@@ -44,7 +44,7 @@ from gpustack.utils.network import (
 )
 from gpustack.client import ClientSet
 from gpustack.logging import setup_logging
-from gpustack.utils.process import add_signal_handlers_in_loop
+from gpustack.utils.process import add_signal_handlers_in_loop, serve_gracefully
 from gpustack.utils.system_check import check_glibc_version
 from gpustack.utils.task import run_periodically_in_thread
 from gpustack.worker.benchmark_manager import BenchmarkManager
@@ -433,6 +433,7 @@ class Worker:
             port=self._config.get_api_port(self._is_embedded),
             access_log=False,
             log_level="error",
+            timeout_graceful_shutdown=envs.GRACEFUL_SHUTDOWN_TIMEOUT,
         )
 
         setup_logging()
@@ -446,7 +447,7 @@ class Worker:
             logger.info(worker_api_message)
         server = uvicorn.Server(config)
 
-        await server.serve()
+        await serve_gracefully(server)
 
     def _detect_worker_ip_and_ifname(self) -> Tuple[Optional[str], Optional[str]]:
         """

@@ -72,6 +72,11 @@ PROXY_UPSTREAM_IDLE_TIMEOUT = int(
 # HTTP client TCP connector configuration
 TCP_CONNECTOR_LIMIT = int(os.getenv("GPUSTACK_TCP_CONNECTOR_LIMIT", 1000))
 
+# How long the API servers keep serving in-flight requests after a termination
+# signal before uvicorn cancels them. Streams that never end on their own, such
+# as watches, hold the stop for this long.
+GRACEFUL_SHUTDOWN_TIMEOUT = int(os.getenv("GPUSTACK_GRACEFUL_SHUTDOWN_TIMEOUT", 5))
+
 # Accept any peer certificate on the connections GPUStack builds through
 # make_ssl_context(): the worker's to the server -- including the ones rebuilt
 # inside spawned subprocesses -- and the server's to an external-auth IdP. The
